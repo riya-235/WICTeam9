@@ -1,0 +1,12 @@
+[
+  { "id": 1,  "name": "Revelle College",           "latitude": 32.8758, "longitude": -117.2410 },
+  { "id": 2,  "name": "John Muir College",         "latitude": 32.8800, "longitude": -117.2430 },
+  { "id": 3,  "name": "Thurgood Marshall College", "latitude": 32.8815, "longitude": -117.2350 },
+  { "id": 4,  "name": "Earl Warren College",       "latitude": 32.8840, "longitude": -117.2340 },
+  { "id": 5,  "name": "Eleanor Roosevelt College", "latitude": 32.8835, "longitude": -117.2420 },
+  { "id": 6,  "name": "Sixth College",             "latitude": 32.8785, "longitude": -117.2370 },
+  { "id": 7,  "name": "Seventh College",           "latitude": 32.8785, "longitude": -117.2310 },
+  { "id": 8,  "name": "Eighth College",            "latitude": 32.8815, "longitude": -117.2290 },
+  { "id": 9,  "name": "Geisel Library",            "latitude": 32.8812, "longitude": -117.2374 },
+  { "id": 10, "name": "Price Center",              "latitude": 32.8792, "longitude": -117.2340 }
+]

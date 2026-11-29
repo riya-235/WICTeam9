@@ -4,7 +4,11 @@ const map = new maplibregl.Map({
     container: 'map',
     style: 'https://tiles.openfreemap.org/styles/liberty',
     center: [-117.2340, 32.8801],
-    zoom: 14
+    zoom: 14,
+    
+    //restrict the zoom range to prevent users from zooming out too far or in too close
+    minZoom: 15,
+    maxZoom: 20,
 });
 
 map.addControl(new maplibregl.NavigationControl());
@@ -101,3 +105,171 @@ sampleReports.forEach((report) => {
         .setPopup(popup)
         .addTo(map);
 });
+
+// FRONTEND NAVIGATION TABS
+
+const tabButtons = document.querySelectorAll(".tab-button");
+const tabPages = document.querySelectorAll(".tab-page");
+
+function openTab(tabId) {
+
+    tabPages.forEach(page => {
+        page.classList.remove("active");
+    });
+
+    tabButtons.forEach(button => {
+        button.classList.remove("active");
+    });
+
+    document.getElementById(tabId)
+        .classList.add("active");
+
+    document.querySelector(`[data-tab="${tabId}"]`)
+        .classList.add("active");
+
+    // Resize the map when returning to the map tab
+    if (tabId === "map-page") {
+        requestAnimationFrame(() => {
+            map.resize();
+        });
+    }
+}
+
+tabButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        openTab(button.dataset.tab);
+
+    });
+
+});
+
+// SAMPLE SYMPTOM REPORTS
+
+// Temporary frontend data
+// Replace with backend data when connected
+
+let frontendReports = [];
+
+// UPDATE DASHBOARD
+
+function updateDashboard() {
+
+    const reportTable =
+        document.getElementById("report-table");
+
+    reportTable.replaceChildren();
+
+    // Display each report
+
+    frontendReports.forEach(report => {
+
+        const row = document.createElement("tr");
+
+        [report.date, report.location, report.symptom]
+            .forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+        reportTable.appendChild(row);
+
+    });
+
+    // Update total number of reports
+
+    document.getElementById("total-reports")
+        .textContent = frontendReports.length;
+
+    // Count unique reported locations
+
+    const uniqueLocations = new Set(
+
+        frontendReports.map(report => report.location)
+
+    );
+
+    document.getElementById("total-locations")
+        .textContent = uniqueLocations.size;
+
+}
+
+// SYMPTOM SUBMISSION FORM
+
+const symptomForm =
+    document.getElementById("symptom-form");
+
+symptomForm.addEventListener("submit", event => {
+
+    // Prevent the website from refreshing
+
+    event.preventDefault();
+
+    // Collect the form information
+
+    const newReport = {
+
+        location:
+            document.getElementById("location").value,
+
+        symptom:
+            document.getElementById("symptom").value,
+
+        date:
+            document.getElementById("report-date").value
+
+    };
+
+    // Add report to the beginning of the list
+
+    frontendReports.unshift(newReport);
+
+    // Update the dashboard
+
+    updateDashboard();
+
+    // Clear the form
+
+    symptomForm.reset();
+
+    setReportDate();
+
+    // Show confirmation
+
+    document.getElementById("confirmation")
+        .textContent = "Report submitted successfully!";
+
+    // Automatically open the dashboard
+
+    openTab("dashboard-page");
+
+});
+
+// DEFAULT DATE
+
+function setReportDate() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(today.getMonth() + 1)
+        .padStart(2, "0");
+
+    const day = String(today.getDate())
+        .padStart(2, "0");
+
+    document.getElementById("report-date").value =
+        `${year}-${month}-${day}`;
+
+}
+
+setReportDate();
+
+updateDashboard();

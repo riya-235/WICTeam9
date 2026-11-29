@@ -1,25 +1,175 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-    <title>UCSD Campus Map</title>
+    <title>UCSD Campus Health Map</title>
 
     <!-- MapLibre CSS -->
     <link rel="stylesheet"
-          href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">
+        href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css">
 
     <!-- Our CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <h1>UCSD Campus Map</h1>
 
-    <div id="map"></div>
+    <!-- Website Header -->
+    <header>
+        <h1>UCSD Campus Health</h1>
+        <p>Campus Symptom Reporting</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="navbar">
+
+        <button class="tab-button active"
+            data-tab="map-page">
+            Campus Map
+        </button>
+
+        <button class="tab-button"
+            data-tab="dashboard-page">
+            Dashboard
+        </button>
+
+        <button class="tab-button"
+            data-tab="symptom-page">
+            Log a Symptom
+        </button>
+
+    </nav>
+
+    <!-- TAB 1: Campus Map -->
+    <section id="map-page" class="tab-page active">
+
+        <div id="map"></div>
+
+    </section>
+
+    <!-- TAB 2: Dashboard -->
+    <section id="dashboard-page" class="tab-page">
+
+        <div class="content">
+
+            <h2>Symptom Dashboard</h2>
+            <p>View submitted symptom reports.</p>
+
+            <div class="statistics">
+
+                <div class="stat-card">
+                    <h3>Total Reports</h3>
+                    <p id="total-reports">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Reported Locations</h3>
+                    <p id="total-locations">0</p>
+                </div>
+
+            </div>
+
+            <div class="table-container">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Symptom</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="report-table">
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- TAB 3: Log a Symptom -->
+    <section id="symptom-page" class="tab-page">
+
+        <div class="content">
+
+            <h2>Log a Symptom</h2>
+
+            <p>Submit a sample campus symptom report.</p>
+
+            <form id="symptom-form">
+
+                <label for="location">
+                    Campus Location
+                </label>
+
+                <select id="location" required>
+
+                    <option value="">
+                        Select a location
+                    </option>
+
+                    <option>Revelle College</option>
+                    <option>Muir College</option>
+                    <option>Marshall College</option>
+                    <option>Warren College</option>
+                    <option>Roosevelt College</option>
+                    <option>Sixth College</option>
+                    <option>Seventh College</option>
+                    <option>Eighth College</option>
+                    <option>Geisel Library</option>
+                    <option>Price Center</option>
+                    <option>Other</option>
+
+                </select>
+
+                <label for="symptom">Symptom</label>
+
+                <select id="symptom" required>
+
+                    <option value="">
+                        Select a symptom
+                    </option>
+
+                    <option>Cough</option>
+                    <option>Fever</option>
+                    <option>Sore Throat</option>
+                    <option>Headache</option>
+                    <option>Runny Nose</option>
+                    <option>Fatigue</option>
+                    <option>Other</option>
+
+                </select>
+
+                <label for="report-date">Date</label>
+
+                <input type="date"
+                    id="report-date" required>
+
+                <button type="submit"
+                    class="submit-button">
+                    Submit Report
+                </button>
+
+                <p id="confirmation"
+                    role="status"></p>
+
+            </form>
+
+        </div>
+
+    </section>
 
     <!-- Our JavaScript -->
     <script type="module" src="script.js"></script>
+
 </body>
+
 </html>

@@ -162,6 +162,36 @@ input {
     font-size: 15px;
 }
 
+/* Symptom Checkboxes */
+
+.checkbox-group {
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 12px 16px;
+    margin: 0 0 20px 0;
+}
+
+.checkbox-group legend {
+    font-weight: bold;
+    padding: 0 6px;
+}
+
+.checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: normal;
+    margin: 8px 0;
+    cursor: pointer;
+}
+
+/* Undo the full-width text-box styling for checkboxes */
+.checkbox-option input {
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
 /* Submit Button */
 
 .submit-button {

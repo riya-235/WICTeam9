@@ -167,7 +167,7 @@ function updateDashboard() {
 
         const row = document.createElement("tr");
 
-        [report.date, report.location, report.symptom]
+        [report.date, report.location, report.symptoms.join(", ")]
             .forEach(value => {
 
                 const cell = document.createElement("td");
@@ -211,6 +211,23 @@ symptomForm.addEventListener("submit", event => {
 
     event.preventDefault();
 
+    const confirmation =
+        document.getElementById("confirmation");
+
+    // Collect every checked symptom box into a list
+
+    const checkedSymptoms = Array.from(
+        document.querySelectorAll('input[name="symptoms"]:checked')
+    ).map(box => box.value);
+
+    // Checkboxes can't be "required" as a group, so check by hand
+
+    if (checkedSymptoms.length === 0) {
+        confirmation.style.color = "#b00020";
+        confirmation.textContent = "Please select at least one symptom.";
+        return;
+    }
+
     // Collect the form information
 
     const newReport = {
@@ -218,8 +235,10 @@ symptomForm.addEventListener("submit", event => {
         location:
             document.getElementById("location").value,
 
-        symptom:
-            document.getElementById("symptom").value,
+        symptoms: checkedSymptoms,
+
+        severity:
+            document.getElementById("severity").value,
 
         date:
             document.getElementById("report-date").value
@@ -242,8 +261,8 @@ symptomForm.addEventListener("submit", event => {
 
     // Show confirmation
 
-    document.getElementById("confirmation")
-        .textContent = "Report submitted successfully!";
+    confirmation.style.color = "";
+    confirmation.textContent = "Report submitted successfully!";
 
     // Automatically open the dashboard
 

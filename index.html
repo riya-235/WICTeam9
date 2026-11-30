@@ -81,7 +81,7 @@
                         <tr>
                             <th>Date</th>
                             <th>Location</th>
-                            <th>Symptom</th>
+                            <th>Symptoms</th>
                         </tr>
                     </thead>
 
@@ -117,34 +117,66 @@
                     </option>
 
                     <option>Revelle College</option>
-                    <option>Muir College</option>
-                    <option>Marshall College</option>
-                    <option>Warren College</option>
-                    <option>Roosevelt College</option>
+                    <option>John Muir College</option>
+                    <option>Thurgood Marshall College</option>
+                    <option>Earl Warren College</option>
+                    <option>Eleanor Roosevelt College</option>
                     <option>Sixth College</option>
                     <option>Seventh College</option>
                     <option>Eighth College</option>
                     <option>Geisel Library</option>
                     <option>Price Center</option>
-                    <option>Other</option>
 
                 </select>
 
-                <label for="symptom">Symptom</label>
+                <fieldset class="checkbox-group">
 
-                <select id="symptom" required>
+                    <legend>
+                        Symptoms (select all that apply)
+                    </legend>
+
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="symptoms" value="Fever">
+                        Fever
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="symptoms" value="Cough">
+                        Cough
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="symptoms" value="Headache">
+                        Headache
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="symptoms" value="Sore Throat">
+                        Sore Throat
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="symptoms" value="Fatigue">
+                        Fatigue
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="symptoms" value="Nausea">
+                        Nausea
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="symptoms" value="Congestion">
+                        Congestion
+                    </label>
+
+                </fieldset>
+
+                <label for="severity">Severity</label>
+
+                <select id="severity" required>
 
                     <option value="">
-                        Select a symptom
+                        Select severity
                     </option>
 
-                    <option>Cough</option>
-                    <option>Fever</option>
-                    <option>Sore Throat</option>
-                    <option>Headache</option>
-                    <option>Runny Nose</option>
-                    <option>Fatigue</option>
-                    <option>Other</option>
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
 
                 </select>
 

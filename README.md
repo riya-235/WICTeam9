@@ -38,28 +38,41 @@ The backend connects to Firebase using a private **key file** (a `.json` file).
 
 > ⚠️ **Never put the key file inside the project folder and never commit it to GitHub.** Anyone with this file can read or delete our database.
 
-1. **Get the key file:** ask Aarnavi.
-2. Make a folder for it **outside** the project, for example:
+You only need this if you're running the **backend** on your own computer.
+
+1. **Get access to the Firebase project:** ask Riya to add your Google account as an **Editor**, then accept the invite email.
+2. **Generate your own key:**
+   - Go to [console.firebase.google.com](https://console.firebase.google.com) and open our project.
+   - Click the **gear icon ⚙️** next to "Project Overview" → **Project settings** → **Service accounts** tab.
+   - Under **Firebase Admin SDK**, click **Generate new private key** → **Generate key**.
+   - A `.json` file downloads to your Downloads folder. **Only click Generate once.** Each click makes a new key.
+   - Don't open, screenshot, or share the file.
+3. **Move the key out of Downloads** into a folder **outside** the project:
    ```bash
    mkdir -p ~/secrets
    ```
-   Then move the key file into `~/secrets/`.
-3. Tell your computer where the key is by setting the `GOOGLE_APPLICATION_CREDENTIALS` environment variable. Open your terminal settings file:
+   Find the key's file name:
    ```bash
-   open -e ~/.zshrc
+   ls ~/Downloads/*adminsdk*.json
    ```
-   Add this line at the bottom (change the file name to match yours), then save:
+   Move and rename it (replace `PASTE-FILENAME-HERE` with the name from above):
+   ```bash
+   mv ~/Downloads/PASTE-FILENAME-HERE.json ~/secrets/wicteam9-firebase-key.json
    ```
-   export GOOGLE_APPLICATION_CREDENTIALS="$HOME/secrets/your-key-file-name.json"
+4. **Tell your computer where the key is** by adding the `GOOGLE_APPLICATION_CREDENTIALS` environment variable to your terminal settings:
+   ```bash
+   echo 'export GOOGLE_APPLICATION_CREDENTIALS="$HOME/secrets/wicteam9-firebase-key.json"' >> ~/.zshrc
    ```
-4. **Quit and reopen** VS Code and any terminals so they pick up the change.
-5. Check it worked:
+5. **Quit and reopen** VS Code (Cmd + Q) and any terminals so they pick up the change.
+6. Check it worked:
    ```bash
    echo $GOOGLE_APPLICATION_CREDENTIALS
    ```
    It should print the path to your key file.
 
 Without this step, the backend will fail to start.
+
+**If a key is ever leaked** (pushed to GitHub, posted in a chat, etc.), delete it in the Firebase console under **Project settings → Service accounts → Manage service account permissions → Keys**, then generate a new one.
 
 ### 4. Running the backend
 

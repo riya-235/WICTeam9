@@ -1,2 +1,83 @@
-# WICTeam9
+# WICTeam9 – UCSD Dorm Flu Tracker
 Women in Computing Team 9 project :)))
+
+A website where UCSD students can anonymously report flu symptoms and see where reports are concentrated on a campus map. Reports expire automatically after 5 days.
+
+- **Frontend:** HTML, CSS, JavaScript, MapLibre (`index.html`, `script.js`, `style.css`)
+- **Backend:** Java, Spring Boot, Maven (`backend/` folder)
+- **Database:** Firebase Firestore
+
+---
+
+## Setup
+
+### 1. Running the website (frontend)
+
+1. Open the `WICTeam9` folder in VS Code (**File → Open Folder**).
+2. Install the **Live Server** extension (Extensions panel → search "Live Server").
+3. Open `index.html` and click **Go Live** in the bottom-right corner of VS Code.
+4. The site opens in your browser (usually at `http://127.0.0.1:5500/index.html`).
+
+### 2. Installing Java (backend)
+
+The backend needs **Java 27** (set in `backend/pom.xml`).
+
+1. Go to [adoptium.net](https://adoptium.net) and download **Temurin JDK 27** for macOS.
+   - Apple Silicon Macs (M1/M2/M3...): choose **aarch64**
+   - Older Intel Macs: choose **x64**
+2. Run the `.pkg` installer.
+3. Check it worked. Open a new terminal and run:
+   ```bash
+   java -version
+   ```
+   It should mention **27**.
+
+### 3. Setting up the Firebase key
+
+The backend connects to Firebase using a private **key file** (a `.json` file).
+
+> ⚠️ **Never put the key file inside the project folder and never commit it to GitHub.** Anyone with this file can read or delete our database.
+
+1. **Get the key file:** ask Aarnavi.
+2. Make a folder for it **outside** the project, for example:
+   ```bash
+   mkdir -p ~/secrets
+   ```
+   Then move the key file into `~/secrets/`.
+3. Tell your computer where the key is by setting the `GOOGLE_APPLICATION_CREDENTIALS` environment variable. Open your terminal settings file:
+   ```bash
+   open -e ~/.zshrc
+   ```
+   Add this line at the bottom (change the file name to match yours), then save:
+   ```
+   export GOOGLE_APPLICATION_CREDENTIALS="$HOME/secrets/your-key-file-name.json"
+   ```
+4. **Quit and reopen** VS Code and any terminals so they pick up the change.
+5. Check it worked:
+   ```bash
+   echo $GOOGLE_APPLICATION_CREDENTIALS
+   ```
+   It should print the path to your key file.
+
+Without this step, the backend will fail to start.
+
+### 4. Running the backend
+
+In a terminal (in VS Code: **Terminal → New Terminal**):
+
+```bash
+cd backend
+./mvnw spring-boot:run
+```
+
+The first run downloads Maven and the project's libraries, so it can take a few minutes. The backend runs at `http://localhost:8080`. Press **Control + C** to stop it.
+
+---
+
+## Team Git workflow
+
+1. Work on **your own branch**, never directly on `main`.
+2. Before starting, **Fetch origin** in GitHub Desktop, then **Branch → Update from main**.
+3. Commit small changes with clear messages, then **Push origin**.
+4. Open a **pull request** into `main` so Riya (Build Master) can review and merge it.
+5. Never commit the Firebase key, `backend/target/`, or `.DS_Store` files (`.gitignore` blocks these).

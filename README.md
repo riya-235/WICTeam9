@@ -72,6 +72,20 @@ cd backend
 
 The first run downloads Maven and the project's libraries, so it can take a few minutes. The backend runs at `http://localhost:8080`. Press **Control + C** to stop it.
 
+### 5. Letting the website talk to the backend (CORS)
+
+Browsers block a website from calling a backend at a different address unless the backend allows it. This is called **CORS**.
+
+The allowed website addresses are listed in `backend/src/main/resources/application.properties`:
+
+```
+flutracker.cors.allowed-origins=http://127.0.0.1:5500,http://localhost:5500
+```
+
+- These are the Live Server addresses, so local testing already works.
+- **When the website is put online** (for example on GitHub Pages), add its address to this line, separated by a comma. Otherwise the live site won't be able to reach the backend.
+- If the browser console shows an error mentioning **"CORS"**, the website's address is probably missing from this list.
+
 ---
 
 ## Team Git workflow

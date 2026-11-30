@@ -1,8 +1,0 @@
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/BackendApplication.java
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/config/FirebaseConfig.java
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/model/Location.java
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/model/LoggedReport.java
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/model/Severity.java
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/model/Symptom.java
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/model/User.java
-/Users/aarnavimann/GitHub/WICTeam9/backend/src/main/java/com/example/backend/service/ReportService.java

@@ -26,6 +26,10 @@ public class ReportService {
     public ReportService(ReportRepository repository) {
         this.repository = repository;
     }
+    // Retrieve active reports for internal campus location aggregation
+    public List<LoggedReport> getActiveReports() {
+        return repository.findActive(Instant.now());
+}
 
     // Submit a new anonymous illness report
     public ReportResponse submitReport(ReportRequest request) {

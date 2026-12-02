@@ -1,63 +1,180 @@
+
 package com.example.backend.service;
 
+import com.example.backend.dto.ReportRequest;
+import com.example.backend.dto.ReportResponse;
+import com.example.backend.dto.ReportSummary;
 import com.example.backend.model.Location;
 import com.example.backend.model.LoggedReport;
-import com.example.backend.model.Severity;
-import com.example.backend.model.Symptom;
 import com.example.backend.repository.ReportRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
+import java.time.ZoneId;
+import java.util.*;
 
 @Service
 public class ReportService {
 
-    private static final Duration REPORT_LIFETIME = Duration.ofDays(5);
+    private static final Duration REPORT_LIFETIME =
+            Duration.ofDays(5);
 
-    private final ReportRepository reportRepository;
+    private final ReportRepository repository;
 
-    public ReportService(ReportRepository reportRepository) {
-        this.reportRepository = reportRepository;
+    public ReportService(ReportRepository repository) {
+        this.repository = repository;
     }
 
-    public LoggedReport createReport(String userId, List<Symptom> symptoms,
-                                     Location location, Severity severity) {
+    // Submit a new anonymous illness report
+    public ReportResponse submitReport(ReportRequest request) {
 
-        if (userId == null || userId.isBlank()) {
-            throw new IllegalArgumentException("userId is required");
-        }
-        if (symptoms == null || symptoms.isEmpty()) {
-            throw new IllegalArgumentException("At least one symptom is required");
-        }
-        if (severity == null) {
-            throw new IllegalArgumentException("severity is required");
-        }
-        if (location == null
-                || location.getLatitude() < -90 || location.getLatitude() > 90
-                || location.getLongitude() < -180 || location.getLongitude() > 180) {
-            throw new IllegalArgumentException("A valid location is required");
-        }
+        validateReport(request);
 
-        Instant loggedAt = Instant.now();
-        Instant expiresAt = loggedAt.plus(REPORT_LIFETIME);
+        Instant now = Instant.now();
 
         LoggedReport report = new LoggedReport();
-        report.setReportId(UUID.randomUUID().toString());
-        report.setUserId(userId);
-        report.setSymptoms(symptoms);
-        report.setLocation(location);
-        report.setSeverity(severity);
-        report.setLoggedAt(loggedAt);
-        report.setExpiresAt(expiresAt);
 
-        reportRepository.save(report);
-        return report;
+        report.setReportId(UUID.randomUUID().toString());
+        report.setUserId(null);
+        report.setSymptoms(request.getSymptoms());
+        report.setLocation(groupLocation(request.getLocation()));
+        report.setSeverity(request.getSeverity());
+        report.setLoggedAt(now);
+        report.setExpiresAt(now.plus(REPORT_LIFETIME));
+
+        repository.save(report);
+
+        return toResponse(report);
     }
 
-    public List<LoggedReport> getActiveReports() {
-        return reportRepository.findActive(Instant.now());
+    // Retrieve all active illness reports
+    public List<ReportResponse> getReports() {
+
+        List<LoggedReport> reports =
+                repository.findActive(Instant.now());
+
+        List<ReportResponse> responses = new ArrayList<>();
+
+        for (LoggedReport report : reports) {
+            responses.add(toResponse(report));
+        }
+
+        return responses;
+    }
+
+    // Aggregate reports by geographical area
+    public List<ReportSummary> getReportSummary() {
+
+        List<LoggedReport> reports =
+                repository.findActive(Instant.now());
+
+        Map<String, Long> counts = new HashMap<>();
+
+        Map<String, Location> locations = new HashMap<>();
+
+        for (LoggedReport report : reports) {
+
+            Location location =
+                    groupLocation(report.getLocation());
+
+            String key = location.getLatitude()
+                    + "," + location.getLongitude();
+
+            counts.merge(key, 1L, Long::sum);
+
+            locations.put(key, location);
+        }
+
+        List<ReportSummary> summaries = new ArrayList<>();
+
+        for (String key : counts.keySet()) {
+
+            Location location = locations.get(key);
+
+            summaries.add(new ReportSummary(
+                    location.getLatitude(),
+                    location.getLongitude(),
+                    counts.get(key)
+            ));
+        }
+
+        return summaries;
+    }
+
+    // Group nearby coordinates into geographical areas
+    private Location groupLocation(Location location) {
+
+        double latitude =
+                Math.round(location.getLatitude() * 1000.0)
+                        / 1000.0;
+
+        double longitude =
+                Math.round(location.getLongitude() * 1000.0)
+                        / 1000.0;
+
+        return new Location(latitude, longitude);
+    }
+
+    // Convert internal report into anonymous public response
+    private ReportResponse toResponse(LoggedReport report) {
+
+        return new ReportResponse(
+                report.getReportId(),
+                groupLocation(report.getLocation()),
+                report.getSymptoms(),
+                report.getSeverity(),
+                report.getLoggedAt()
+                        .atZone(ZoneId.of("America/Los_Angeles"))
+                        .toLocalDate()
+        );
+    }
+
+    // Validate incoming report information
+    private void validateReport(ReportRequest request) {
+
+        if (request == null) {
+            throw new IllegalArgumentException(
+                    "Report is required"
+            );
+        }
+
+        if (request.getLocation() == null) {
+            throw new IllegalArgumentException(
+                    "Location is required"
+            );
+        }
+
+        if (request.getSymptoms() == null ||
+                request.getSymptoms().isEmpty() ||
+                request.getSymptoms().contains(null)) {
+
+            throw new IllegalArgumentException(
+                    "At least one valid symptom is required"
+            );
+        }
+
+        if (request.getSeverity() == null) {
+            throw new IllegalArgumentException(
+                    "Severity is required"
+            );
+        }
+
+        double latitude =
+                request.getLocation().getLatitude();
+
+        double longitude =
+                request.getLocation().getLongitude();
+
+        if (!Double.isFinite(latitude) ||
+                !Double.isFinite(longitude) ||
+                latitude < -90 || latitude > 90 ||
+                longitude < -180 || longitude > 180) {
+
+            throw new IllegalArgumentException(
+                    "Invalid location coordinates"
+            );
+        }
     }
 }

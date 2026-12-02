@@ -10,50 +10,50 @@ import com.example.backend.repository.ReportRepository;
 
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Service
 public class ReportService {
 
-    private final ReportRepository repository;
+    private static final Duration REPORT_LIFETIME =
+            Duration.ofDays(5);
 
-    // Number of days a report remains active
-    private static final int EXPIRATION_DAYS = 7;
+    private final ReportRepository repository;
 
     public ReportService(ReportRepository repository) {
         this.repository = repository;
     }
 
-    // Submit a new illness report
+    // Submit a new anonymous illness report
     public ReportResponse submitReport(ReportRequest request) {
 
         validateReport(request);
 
         Instant now = Instant.now();
 
-        LoggedReport report = new LoggedReport(
-                UUID.randomUUID().toString(),
-                null,
-                request.getSymptoms(),
-                groupLocation(request.getLocation()),
-                request.getSeverity(),
-                now,
-                now.plus(EXPIRATION_DAYS, ChronoUnit.DAYS)
-        );
+        LoggedReport report = new LoggedReport();
 
-        LoggedReport savedReport = repository.save(report);
+        report.setReportId(UUID.randomUUID().toString());
+        report.setUserId(null);
+        report.setSymptoms(request.getSymptoms());
+        report.setLocation(groupLocation(request.getLocation()));
+        report.setSeverity(request.getSeverity());
+        report.setLoggedAt(now);
+        report.setExpiresAt(now.plus(REPORT_LIFETIME));
 
-        return toResponse(savedReport);
+        repository.save(report);
+
+        return toResponse(report);
     }
 
     // Retrieve all active illness reports
     public List<ReportResponse> getReports() {
 
         List<LoggedReport> reports =
-                repository.findActiveReports(Instant.now());
+                repository.findActive(Instant.now());
 
         List<ReportResponse> responses = new ArrayList<>();
 
@@ -68,7 +68,7 @@ public class ReportService {
     public List<ReportSummary> getReportSummary() {
 
         List<LoggedReport> reports =
-                repository.findActiveReports(Instant.now());
+                repository.findActive(Instant.now());
 
         Map<String, Long> counts = new HashMap<>();
 
@@ -76,7 +76,8 @@ public class ReportService {
 
         for (LoggedReport report : reports) {
 
-            Location location = groupLocation(report.getLocation());
+            Location location =
+                    groupLocation(report.getLocation());
 
             String key = location.getLatitude()
                     + "," + location.getLongitude();
@@ -106,15 +107,17 @@ public class ReportService {
     private Location groupLocation(Location location) {
 
         double latitude =
-                Math.round(location.getLatitude() * 1000.0) / 1000.0;
+                Math.round(location.getLatitude() * 1000.0)
+                        / 1000.0;
 
         double longitude =
-                Math.round(location.getLongitude() * 1000.0) / 1000.0;
+                Math.round(location.getLongitude() * 1000.0)
+                        / 1000.0;
 
         return new Location(latitude, longitude);
     }
 
-    // Convert internal report into public response
+    // Convert internal report into anonymous public response
     private ReportResponse toResponse(LoggedReport report) {
 
         return new ReportResponse(
@@ -132,11 +135,15 @@ public class ReportService {
     private void validateReport(ReportRequest request) {
 
         if (request == null) {
-            throw new IllegalArgumentException("Report is required");
+            throw new IllegalArgumentException(
+                    "Report is required"
+            );
         }
 
         if (request.getLocation() == null) {
-            throw new IllegalArgumentException("Location is required");
+            throw new IllegalArgumentException(
+                    "Location is required"
+            );
         }
 
         if (request.getSymptoms() == null ||
@@ -149,11 +156,16 @@ public class ReportService {
         }
 
         if (request.getSeverity() == null) {
-            throw new IllegalArgumentException("Severity is required");
+            throw new IllegalArgumentException(
+                    "Severity is required"
+            );
         }
 
-        double latitude = request.getLocation().getLatitude();
-        double longitude = request.getLocation().getLongitude();
+        double latitude =
+                request.getLocation().getLatitude();
+
+        double longitude =
+                request.getLocation().getLongitude();
 
         if (!Double.isFinite(latitude) ||
                 !Double.isFinite(longitude) ||

@@ -1,0 +1,15 @@
+# .gitignore tells Git which files to NEVER upload to GitHub.
+
+# --- Secrets (most important!) ---
+# Firebase service account keys give full access to our database.
+# Each teammate keeps their own copy on their computer. Never commit it.
+*firebase*adminsdk*.json
+serviceAccountKey.json
+backend/src/main/resources/firebase/
+
+# --- Java / Maven build output ---
+# These files are generated automatically when the backend is built.
+backend/target/
+
+# --- Mac system files ---
+.DS_Store

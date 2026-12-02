@@ -23,7 +23,7 @@ public class ReportController {
         this.reportService = reportService;
     }
 
-    // POST: Submit a new illness report
+    // Submit a new anonymous illness report
     @PostMapping
     public ResponseEntity<ReportResponse> submitReport(
             @RequestBody ReportRequest request) {
@@ -36,7 +36,7 @@ public class ReportController {
                 .body(response);
     }
 
-    // GET: Retrieve all active illness reports
+    // Retrieve all active illness reports
     @GetMapping
     public ResponseEntity<List<ReportResponse>> getReports() {
 
@@ -45,7 +45,7 @@ public class ReportController {
         );
     }
 
-    // GET: Retrieve aggregated counts for the map
+    // Retrieve aggregated counts for the map
     @GetMapping("/summary")
     public ResponseEntity<List<ReportSummary>> getReportSummary() {
 

@@ -15,57 +15,57 @@ map.addControl(new maplibregl.NavigationControl());
 
 
 // Report counts are made up for testing purposes.
-// Coordinates are approximate campus locations.
+// Coordinates come from OpenStreetMap.
 
 const sampleReports = [
     {
         location: "Revelle College",
-        coordinates: [-117.2410, 32.8758],
+        coordinates: [-117.2410, 32.8745],
         reports: 4
     },
     {
         location: "John Muir College",
-        coordinates: [-117.2430, 32.8800],
+        coordinates: [-117.2425, 32.8789],
         reports: 7
     },
     {
         location: "Thurgood Marshall College",
-        coordinates: [-117.2350, 32.8815],
+        coordinates: [-117.2396, 32.8825],
         reports: 3
     },
     {
         location: "Earl Warren College",
-        coordinates: [-117.2340, 32.8840],
+        coordinates: [-117.2340, 32.8828],
         reports: 6
     },
     {
         location: "Eleanor Roosevelt College",
-        coordinates: [-117.2420, 32.8835],
+        coordinates: [-117.2422, 32.8851],
         reports: 2
     },
     {
         location: "Sixth College",
-        coordinates: [-117.2370, 32.8785],
+        coordinates: [-117.2422, 32.8805],
         reports: 9
     },
     {
         location: "Seventh College",
-        coordinates: [-117.2310, 32.8785],
+        coordinates: [-117.2416, 32.8883],
         reports: 5
     },
     {
         location: "Eighth College",
-        coordinates: [-117.2290, 32.8815],
+        coordinates: [-117.2426, 32.8725],
         reports: 3
     },
     {
         location: "Geisel Library",
-        coordinates: [-117.2374, 32.8812],
+        coordinates: [-117.2376, 32.8811],
         reports: 12
     },
     {
         location: "Price Center",
-        coordinates: [-117.2340, 32.8792],
+        coordinates: [-117.2362, 32.8797],
         reports: 5
     }
 ];
@@ -167,7 +167,7 @@ function updateDashboard() {
 
         const row = document.createElement("tr");
 
-        [report.date, report.location, report.symptom]
+        [report.date, report.location, report.symptoms.join(", ")]
             .forEach(value => {
 
                 const cell = document.createElement("td");
@@ -211,6 +211,23 @@ symptomForm.addEventListener("submit", event => {
 
     event.preventDefault();
 
+    const confirmation =
+        document.getElementById("confirmation");
+
+    // Collect every checked symptom box into a list
+
+    const checkedSymptoms = Array.from(
+        document.querySelectorAll('input[name="symptoms"]:checked')
+    ).map(box => box.value);
+
+    // Checkboxes can't be "required" as a group, so check by hand
+
+    if (checkedSymptoms.length === 0) {
+        confirmation.style.color = "#b00020";
+        confirmation.textContent = "Please select at least one symptom.";
+        return;
+    }
+
     // Collect the form information
 
     const newReport = {
@@ -218,8 +235,10 @@ symptomForm.addEventListener("submit", event => {
         location:
             document.getElementById("location").value,
 
-        symptom:
-            document.getElementById("symptom").value,
+        symptoms: checkedSymptoms,
+
+        severity:
+            document.getElementById("severity").value,
 
         date:
             document.getElementById("report-date").value
@@ -242,8 +261,8 @@ symptomForm.addEventListener("submit", event => {
 
     // Show confirmation
 
-    document.getElementById("confirmation")
-        .textContent = "Report submitted successfully!";
+    confirmation.style.color = "";
+    confirmation.textContent = "Report submitted successfully!";
 
     // Automatically open the dashboard
 

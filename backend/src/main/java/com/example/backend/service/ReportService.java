@@ -3,7 +3,6 @@ package com.example.backend.service;
 
 import com.example.backend.dto.ReportRequest;
 import com.example.backend.dto.ReportResponse;
-import com.example.backend.dto.ReportSummary;
 import com.example.backend.model.Location;
 import com.example.backend.model.LoggedReport;
 import com.example.backend.repository.ReportRepository;
@@ -68,44 +67,6 @@ public class ReportService {
         return responses;
     }
 
-    // Aggregate reports by geographical area
-    public List<ReportSummary> getReportSummary() {
-
-        List<LoggedReport> reports =
-                repository.findActive(Instant.now());
-
-        Map<String, Long> counts = new HashMap<>();
-
-        Map<String, Location> locations = new HashMap<>();
-
-        for (LoggedReport report : reports) {
-
-            Location location =
-                    groupLocation(report.getLocation());
-
-            String key = location.getLatitude()
-                    + "," + location.getLongitude();
-
-            counts.merge(key, 1L, Long::sum);
-
-            locations.put(key, location);
-        }
-
-        List<ReportSummary> summaries = new ArrayList<>();
-
-        for (String key : counts.keySet()) {
-
-            Location location = locations.get(key);
-
-            summaries.add(new ReportSummary(
-                    location.getLatitude(),
-                    location.getLongitude(),
-                    counts.get(key)
-            ));
-        }
-
-        return summaries;
-    }
 
     // Group nearby coordinates into geographical areas
     private Location groupLocation(Location location) {

@@ -3,7 +3,6 @@ package com.example.backend.controller;
 
 import com.example.backend.dto.ReportRequest;
 import com.example.backend.dto.ReportResponse;
-import com.example.backend.dto.ReportSummary;
 import com.example.backend.service.ReportService;
 
 import org.springframework.http.HttpStatus;
@@ -42,15 +41,6 @@ public class ReportController {
 
         return ResponseEntity.ok(
                 reportService.getReports()
-        );
-    }
-
-    // Retrieve aggregated counts for the map
-    @GetMapping("/summary")
-    public ResponseEntity<List<ReportSummary>> getReportSummary() {
-
-        return ResponseEntity.ok(
-                reportService.getReportSummary()
         );
     }
 

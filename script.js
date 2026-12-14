@@ -20,10 +20,80 @@ map.addControl(new maplibregl.NavigationControl());
 let campusLocations = [];
 let mapMarkers = [];
 
-// Retrieve report counts from the backend
-async function updateMap() {
+// Keep track of campus location loading
+let locationLoadPromise = null;
 
-    campusLocations = await apiRequest("/api/reports/summary");
+const locationSubmitButton = document.querySelector(
+    '#symptom-form button[type="submit"]'
+);
+
+const locationStatus = document.getElementById("confirmation");
+
+// Load locations with retries if the backend is waking up
+async function loadCampusLocations() {
+    if (campusLocations.length > 0) {
+        return campusLocations;
+    }
+
+    if (locationLoadPromise) {
+        return locationLoadPromise;
+    }
+
+    locationSubmitButton.disabled = true;
+    locationStatus.textContent = "Connecting to server...";
+
+    locationLoadPromise = (async () => {
+        for (let attempt = 1; attempt <= 5; attempt++) {
+            try {
+                const locations = await apiRequest(
+                    "/api/reports/summary"
+                );
+
+                if (!Array.isArray(locations) ||
+                    locations.length === 0) {
+                    throw new Error("No campus locations returned");
+                }
+
+                campusLocations = locations;
+                locationSubmitButton.disabled = false;
+                locationStatus.textContent = "";
+
+                return campusLocations;
+
+            } catch (error) {
+                console.warn(
+                    `Location loading attempt ${attempt} failed:`,
+                    error
+                );
+
+                if (attempt === 5) {
+                    locationStatus.style.color = "#b00020";
+                    locationStatus.textContent =
+                        "Unable to connect to server. Please refresh and try again.";
+                    throw error;
+                }
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, 5000)
+                );
+            }
+        }
+    })();
+
+    try {
+        return await locationLoadPromise;
+    } finally {
+        locationLoadPromise = null;
+    }
+}
+// Retrieve report counts from the backend
+async function updateMap(refresh = false) {
+
+    if (refresh && campusLocations.length > 0) {
+        campusLocations = await apiRequest("/api/reports/summary");
+    } else {
+        campusLocations = await loadCampusLocations();
+    }
 
     // Remove previous markers
     mapMarkers.forEach(marker => marker.remove());
@@ -240,6 +310,13 @@ symptomForm.addEventListener("submit", async event => {
         return;
     }
 
+    if (campusLocations.length === 0) {
+    	confirmation.style.color = "#b00020";
+    	confirmation.textContent =
+        	"Still connecting to the server. Please wait.";
+    	return;
+    }
+
     const selectedLocation = document.getElementById("location").value;
 
     const campusLocation = campusLocations.find(
@@ -278,7 +355,7 @@ symptomForm.addEventListener("submit", async event => {
         confirmation.style.color = "green";
         confirmation.textContent = "Report submitted successfully!";
 
-        updateMap().catch(error => console.error(error));
+	updateMap(true).catch(error => console.error(error));
 	updateDashboard();
 
     } catch (error) {

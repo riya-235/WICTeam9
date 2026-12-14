@@ -40,6 +40,7 @@ public class FirebaseTokenFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(decoded.getUid(), null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } catch (FirebaseAuthException e) {
+		logger.warn("Firebase token verification failed: " + e.getAuthErrorCode());
                 SecurityContextHolder.clearContext();
             }
         }

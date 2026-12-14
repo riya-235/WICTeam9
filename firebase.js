@@ -31,7 +31,7 @@ const authReady = (async () => {
 })();
 
 // Temporary backend URL for local testing
-const API_BASE_URL = "http://localhost:8080";
+const API_BASE_URL = "https://wic9-backend.onrender.com";
 
 // Send authenticated requests to the backend
 export async function apiRequest(path, options = {}) {

@@ -22,6 +22,7 @@ public class FirebaseConfig {
 
         FirebaseOptions options = FirebaseOptions.builder()
                 .setCredentials(GoogleCredentials.getApplicationDefault())
+		.setProjectId("wic9-325f0")
                 .build();
 
         return FirebaseApp.initializeApp(options);

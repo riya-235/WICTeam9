@@ -101,9 +101,11 @@
         <div class="content">
 
             <h2>Log a Symptom</h2>
-
-            <p>Submit a sample campus symptom report.</p>
-
+	    
+            <p>Submit an anonymous campus symptom report.
+    		Reports remain visible for five days.</p>
+            
+            
             <form id="symptom-form">
 
                 <label for="location">
@@ -180,10 +182,10 @@
 
                 </select>
 
-                <label for="report-date">Date</label>
+                <label for="report-date">Report Date (Automatic)</label>
 
                 <input type="date"
-                    id="report-date" required>
+                    id="report-date" readonly>
 
                 <button type="submit"
                     class="submit-button">

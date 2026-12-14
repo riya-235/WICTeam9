@@ -1,4 +1,5 @@
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.mjs';
+import { apiRequest } from "./firebase.js";
 
 const map = new maplibregl.Map({
     container: 'map',
@@ -15,97 +16,73 @@ map.addControl(new maplibregl.NavigationControl());
 
 
 // Report counts are made up for testing purposes.
-// Coordinates come from OpenStreetMap.
+// Real campus locations and report counts
+let campusLocations = [];
+let mapMarkers = [];
 
-const sampleReports = [
-    {
-        location: "Revelle College",
-        coordinates: [-117.2410, 32.8745],
-        reports: 4
-    },
-    {
-        location: "John Muir College",
-        coordinates: [-117.2425, 32.8789],
-        reports: 7
-    },
-    {
-        location: "Thurgood Marshall College",
-        coordinates: [-117.2396, 32.8825],
-        reports: 3
-    },
-    {
-        location: "Earl Warren College",
-        coordinates: [-117.2340, 32.8828],
-        reports: 6
-    },
-    {
-        location: "Eleanor Roosevelt College",
-        coordinates: [-117.2422, 32.8851],
-        reports: 2
-    },
-    {
-        location: "Sixth College",
-        coordinates: [-117.2422, 32.8805],
-        reports: 9
-    },
-    {
-        location: "Seventh College",
-        coordinates: [-117.2416, 32.8883],
-        reports: 5
-    },
-    {
-        location: "Eighth College",
-        coordinates: [-117.2426, 32.8725],
-        reports: 3
-    },
-    {
-        location: "Geisel Library",
-        coordinates: [-117.2376, 32.8811],
-        reports: 12
-    },
-    {
-        location: "Price Center",
-        coordinates: [-117.2362, 32.8797],
-        reports: 5
-    }
-];
+// Retrieve report counts from the backend
+async function updateMap() {
 
-sampleReports.forEach((report) => {
+    campusLocations = await apiRequest("/api/reports/summary");
 
-    // More reports = larger dot
-    const dotSize = 16 + report.reports * 1.5;
+    // Remove previous markers
+    mapMarkers.forEach(marker => marker.remove());
+    mapMarkers = [];
 
-    const dot = document.createElement('div');
+    campusLocations.forEach(location => {
 
-    dot.style.width = `${dotSize}px`;
-    dot.style.height = `${dotSize}px`;
-    dot.style.borderRadius = '50%';
+        const count = location.reportCount;
 
-    
-    dot.style.backgroundColor = '#D95C5C';
+        // Do not display locations with zero reports
+        if (count === 0) return;
 
-   
-    dot.style.border = '2px solid white';
-    dot.style.boxShadow = '0 1px 5px rgba(0, 0, 0, 0.35)';
-    dot.style.cursor = 'pointer';
+        const dotSize = Math.min(50, 16 + count * 1.5);
 
-    // Add a popup showing the sample report count
-    const popup = new maplibregl.Popup({
-        offset: 12
-    }).setText(
-        `${report.location}: ${report.reports} sample flu reports`
-    );
+        const dot = document.createElement("div");
 
-    // Place the dot on the map
-    new maplibregl.Marker({
-        element: dot,
-        anchor: 'center'
-    })
-        .setLngLat(report.coordinates)
-        .setPopup(popup)
-        .addTo(map);
+        dot.style.width = `${dotSize}px`;
+        dot.style.height = `${dotSize}px`;
+        dot.style.borderRadius = "50%";
+
+        // Color based on number of active reports
+        if (count <= 3) {
+            dot.style.backgroundColor = "#EAC54F";
+        } else if (count <= 7) {
+            dot.style.backgroundColor = "#F28C28";
+        } else {
+            dot.style.backgroundColor = "#D95C5C";
+        }
+
+        dot.style.border = "2px solid white";
+        dot.style.boxShadow =
+            "0 1px 5px rgba(0, 0, 0, 0.35)";
+        dot.style.cursor = "pointer";
+
+        const popup = new maplibregl.Popup({
+            offset: 12
+        }).setText(
+            `${location.name}: ${count} active symptom reports`
+        );
+
+        const marker = new maplibregl.Marker({
+            element: dot,
+            anchor: "center"
+        })
+            .setLngLat([
+                location.longitude,
+                location.latitude
+            ])
+            .setPopup(popup)
+            .addTo(map);
+
+        mapMarkers.push(marker);
+    });
+}
+
+// Load real report counts on page load
+updateMap().catch(error => {
+    console.error("Unable to load campus reports:", error);
 });
-
 // FRONTEND NAVIGATION TABS
 
 const tabButtons = document.querySelectorAll(".tab-button");
@@ -147,80 +124,115 @@ tabButtons.forEach(button => {
 
 // SAMPLE SYMPTOM REPORTS
 
-// Temporary frontend data
-// Replace with backend data when connected
+// DASHBOARD INTEGRATION
 
 let frontendReports = [];
 
-// UPDATE DASHBOARD
+// Convert coordinates into a campus location name
+function getLocationName(location) {
 
-function updateDashboard() {
+    let closest = null;
+    let minDistance = Infinity;
 
-    const reportTable =
-        document.getElementById("report-table");
+    campusLocations.forEach(campus => {
 
-    reportTable.replaceChildren();
+        const distance = Math.hypot(
+            (campus.latitude - location.latitude),
+            (campus.longitude - location.longitude) *
+                Math.cos(location.latitude * Math.PI / 180)
+        );
 
-    // Display each report
+        if (distance < minDistance) {
+            minDistance = distance;
+            closest = campus;
+        }
+    });
 
-    frontendReports.forEach(report => {
+    return closest ? closest.name : "Unknown location";
+}
 
-        const row = document.createElement("tr");
+// Retrieve and display active reports
+async function updateDashboard() {
 
-        [report.date, report.location, report.symptoms.join(", ")]
-            .forEach(value => {
+    try {
+
+        if (campusLocations.length === 0) {
+            await updateMap();
+        }
+
+        frontendReports = await apiRequest("/api/reports");
+
+        const reportTable =
+            document.getElementById("report-table");
+
+        reportTable.replaceChildren();
+
+        frontendReports.forEach(report => {
+
+            const row = document.createElement("tr");
+
+            const symptoms = report.symptoms.map(symptom =>
+                symptom.toLowerCase()
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, char => char.toUpperCase())
+            );
+
+            const values = [
+                report.loggedDate,
+                getLocationName(report.location),
+                symptoms.join(", ")
+            ];
+
+            values.forEach(value => {
 
                 const cell = document.createElement("td");
-
                 cell.textContent = value;
-
                 row.appendChild(cell);
 
             });
 
-        reportTable.appendChild(row);
+            reportTable.appendChild(row);
+        });
 
-    });
+        document.getElementById("total-reports")
+            .textContent = frontendReports.length;
 
-    // Update total number of reports
+        const uniqueLocations = new Set(
+            frontendReports.map(report =>
+                getLocationName(report.location)
+            )
+        );
 
-    document.getElementById("total-reports")
-        .textContent = frontendReports.length;
+        document.getElementById("total-locations")
+            .textContent = uniqueLocations.size;
 
-    // Count unique reported locations
+    } catch (error) {
 
-    const uniqueLocations = new Set(
+        console.error("Unable to load dashboard:", error);
 
-        frontendReports.map(report => report.location)
+        document.getElementById("total-reports")
+            .textContent = "Unavailable";
 
-    );
-
-    document.getElementById("total-locations")
-        .textContent = uniqueLocations.size;
-
+        document.getElementById("total-locations")
+            .textContent = "Unavailable";
+    }
 }
+
 
 // SYMPTOM SUBMISSION FORM
 
-const symptomForm =
-    document.getElementById("symptom-form");
+const symptomForm = document.getElementById("symptom-form");
 
-symptomForm.addEventListener("submit", event => {
-
-    // Prevent the website from refreshing
+symptomForm.addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    const confirmation =
-        document.getElementById("confirmation");
-
-    // Collect every checked symptom box into a list
+    const confirmation = document.getElementById("confirmation");
+    const submitButton = symptomForm.querySelector('button[type="submit"]');
 
     const checkedSymptoms = Array.from(
         document.querySelectorAll('input[name="symptoms"]:checked')
-    ).map(box => box.value);
-
-    // Checkboxes can't be "required" as a group, so check by hand
+    ).map(box => box.value.toUpperCase().replace(/\s+/g, "_"));
 
     if (checkedSymptoms.length === 0) {
         confirmation.style.color = "#b00020";
@@ -228,47 +240,59 @@ symptomForm.addEventListener("submit", event => {
         return;
     }
 
-    // Collect the form information
+    const selectedLocation = document.getElementById("location").value;
+
+    const campusLocation = campusLocations.find(
+        location => location.name === selectedLocation
+    );
+
+    if (!campusLocation) {
+        confirmation.style.color = "#b00020";
+        confirmation.textContent = "Campus location unavailable. Please refresh and try again.";
+        return;
+    }
 
     const newReport = {
-
-        location:
-            document.getElementById("location").value,
-
+        location: {
+            latitude: campusLocation.latitude,
+            longitude: campusLocation.longitude
+        },
         symptoms: checkedSymptoms,
-
-        severity:
-            document.getElementById("severity").value,
-
-        date:
-            document.getElementById("report-date").value
-
+        severity: document.getElementById("severity").value
     };
 
-    // Add report to the beginning of the list
-
-    frontendReports.unshift(newReport);
-
-    // Update the dashboard
-
-    updateDashboard();
-
-    // Clear the form
-
-    symptomForm.reset();
-
-    setReportDate();
-
-    // Show confirmation
-
+    submitButton.disabled = true;
     confirmation.style.color = "";
-    confirmation.textContent = "Report submitted successfully!";
+    confirmation.textContent = "Submitting report...";
 
-    // Automatically open the dashboard
+    try {
 
-    openTab("dashboard-page");
+        await apiRequest("/api/reports", {
+            method: "POST",
+            body: JSON.stringify(newReport)
+        });
 
+        symptomForm.reset();
+        setReportDate();
+
+        confirmation.style.color = "green";
+        confirmation.textContent = "Report submitted successfully!";
+
+        updateMap().catch(error => console.error(error));
+	updateDashboard();
+
+    } catch (error) {
+
+        confirmation.style.color = "#b00020";
+        confirmation.textContent = error.message;
+
+    } finally {
+
+        submitButton.disabled = false;
+
+    }
 });
+
 
 // DEFAULT DATE
 
